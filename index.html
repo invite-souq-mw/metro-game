@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>سواق مترو القاهرة</title>
+<meta name="description" content="محاكي سواق مترو القاهرة — الخط الأول">
+<meta name="theme-color" content="#0a0e13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مترو القاهرة">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+
+  <!-- ===== شاشة اللعب ===== -->
+  <div id="hud" class="hidden">
+    <div class="topbar">
+      <div class="pill" id="linePill">الخط الأول</div>
+      <div class="pill dim" id="stationCount">محطة ١ من ٣٥</div>
+      <div class="spacer"></div>
+      <div class="speedo"><span id="speedVal">٠</span><small>كم/س</small></div>
+    </div>
+
+    <div class="nextbox">
+      <div class="lbl">المحطة القادمة</div>
+      <div class="name" id="nextName">—</div>
+      <div class="dist"><span id="distVal">—</span> <span id="distUnit">متر</span></div>
+      <div class="bar"><i id="distBar"></i></div>
+    </div>
+
+    <div class="announce" id="announce"></div>
+
+    <div class="progress"><div class="track"><i id="progFill"></i><b id="progDot"></b></div></div>
+
+    <div class="controls">
+      <button id="btnThrottle" class="ctl throttle" type="button">
+        <span class="ico">▲</span><span class="txt">بنزين</span>
+      </button>
+      <button id="btnDoors" class="ctl doors" type="button">
+        <span class="ico">⇔</span><span class="txt">أبواب</span><span class="sub" id="doorState">مقفولة</span>
+      </button>
+      <button id="btnBrake" class="ctl brake" type="button">
+        <span class="ico">▼</span><span class="txt">فرامل</span>
+      </button>
+    </div>
+
+    <button id="btnReverse" class="ctl reverse hidden" type="button">
+      <span class="ico">◀</span><span class="txt">رجوع</span>
+    </button>
+    <button id="btnWalk" class="ctl walk hidden" type="button">
+      <svg class="ico" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="txt">انزل</span>
+    </button>
+    <div id="walkPad" class="hidden">
+      <button id="walkL" type="button">◀</button>
+      <button id="walkR" type="button">▶</button>
+    </div>
+    <button id="btnCam" class="mini cam" type="button" aria-label="تغيير الكاميرا">
+      <span class="ico">🎥</span><span class="txt">جنب</span>
+    </button>
+    <button id="btnSound" class="mini" type="button" aria-label="الصوت">🔊</button>
+    <button id="btnQuit" class="mini quit" type="button" aria-label="خروج">✕</button>
+  </div>
+
+  <!-- ===== شاشة اختيار الخط ===== -->
+  <div id="menu" class="screen">
+    <div class="brand">
+      <div class="logo">🚇</div>
+      <h1>سواق مترو القاهرة</h1>
+      <p>الخط الأول · حلوان ← المرج الجديدة · ٣٥ محطة</p>
+    </div>
+
+    <div class="hero">
+      <div class="hline">
+        <span class="term">حلوان</span>
+        <i class="dots"></i>
+        <span class="term">المرج الجديدة</span>
+      </div>
+      <div class="chips">
+        <b>٣٥ محطة</b><b>٤٤.٣ كم</b><b>كاميرتين</b>
+      </div>
+    </div>
+
+    <div class="lines">
+      <button class="linecard active" data-line="1" type="button">
+        <span class="lbadge red">١</span>
+        <span class="linfo">
+          <b>الخط الأول</b>
+          <i>حلوان ← المرج الجديدة · ٣٥ محطة</i>
+        </span>
+        <span class="lgo">العب</span>
+      </button>
+      <button class="linecard locked" data-line="2" type="button" disabled>
+        <span class="lbadge orange">٢</span>
+        <span class="linfo"><b>الخط الثاني</b><i>شبرا الخيمة ← المنيب · ٢٠ محطة</i></span>
+        <span class="lgo">قريبًا</span>
+      </button>
+      <button class="linecard locked" data-line="3" type="button" disabled>
+        <span class="lbadge green">٣</span>
+        <span class="linfo"><b>الخط الثالث</b><i>عدلي منصور ← جامعة القاهرة · ٣٤ محطة</i></span>
+        <span class="lgo">قريبًا</span>
+      </button>
+    </div>
+
+    <div class="stops">
+      <span class="slabel">محطات على الخط</span>
+      <div class="schips">
+        <b>حلوان</b><b>المعادي</b><b>السيدة زينب</b><b>السادات</b><b>الشهداء</b><b>عين شمس</b><b>المرج الجديدة</b>
+      </div>
+    </div>
+
+    <div class="howto">
+      <div class="hrow"><span class="k">بنزين</span> تسريع</div>
+      <div class="hrow"><span class="k">فرامل</span> تهدية ووقوف</div>
+      <div class="hrow"><span class="k">أبواب</span> فتح وقفل عند الرصيف</div>
+      <div class="hint">القطر مايتحركش والأبواب مفتوحة · قف عند علامة المحطة</div>
+    </div>
+
+    <button id="btnStart" class="start" type="button">ابدأ الرحلة</button>
+    <div id="credit">صور المحطات والقطر: Wikimedia Commons — CC BY-SA 4.0</div>
+    <div class="installhint" id="installHint">آيفون: زر المشاركة ← «إضافة إلى الشاشة الرئيسية»</div>
+  </div>
+
+  <!-- ===== شاشة النهاية ===== -->
+  <div id="summary" class="screen hidden">
+    <div class="sumbox">
+      <div class="logo">🏁</div>
+      <h2 id="sumTitle">خلصت الخط الأول</h2>
+      <div class="sumscore"><span id="sumScore">٠</span><small>نقطة</small></div>
+      <div class="sumrows" id="sumRows"></div>
+      <button id="btnAgain" class="start" type="button">العب تاني</button>
+      <button id="btnBack" class="ghost" type="button">اختيار الخط</button>
+    </div>
+  </div>
+</div>
+<script src="app.js?v=8"></script>
+<script src="photo.js?v=8"></script>
+</body>
+</html>
